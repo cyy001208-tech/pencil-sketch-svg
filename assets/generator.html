@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="pencil-engine" content="local">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>铅笔线条生成器</title>
 <style>
@@ -16,7 +17,7 @@
 <div class="pastePanel" id="pastePanel" hidden><label for="pathData">路径数据 d</label><textarea id="pathData" spellcheck="false" placeholder="M 20 80 Q 65 12 120 64"></textarea><div class="tools"><button class="button" id="cancelPaste">取消</button><button class="button" id="applyPaste">应用路径</button></div></div>
 <div class="preview"><div class="bar"><div class="seg" aria-label="预览版本"><button id="modeSource" aria-pressed="false">原线稿</button><button id="modePencil" aria-pressed="true">铅笔稿</button></div><div class="zoom"><button id="zoomOut" aria-label="缩小">−</button><button id="zoomLabel" title="恢复适合窗口的大小">100%</button><button id="zoomIn" aria-label="放大">+</button></div></div>
 <div class="stage" id="stage"><div id="drawing" class="drawing"><img id="art" alt="当前线稿预览"></div></div>
-<div class="foot"><span id="status" class="status" role="status" aria-live="polite">正在生成…</span><span class="dims" id="dims"></span></div></div></section>
+<div class="foot"><span><span id="status" class="status" role="status" aria-live="polite">正在生成…</span> <button id="retry" class="reset" hidden>重新生成</button></span><span class="dims" id="dims"></span></div></div></section>
 <aside class="controls" aria-label="笔触设置"><div class="sectionHead"><h2>笔触设置</h2><button class="reset" id="reset">恢复默认</button></div>
 <div class="row"><label for="mainColor">主色</label><div class="colorBox"><input id="mainColor" class="swatch" type="color" value="#4A8198"><input class="hex" id="hex" aria-label="主色十六进制色值" value="#4A8198" maxlength="7" spellcheck="false"></div></div>
 <div class="row"><label for="width">线宽</label><div class="widthBox"><label class="checkLabel"><input id="autoWidth" type="checkbox" checked>用原线宽</label><input class="num" id="width" aria-label="线宽，SVG 本地单位" type="number" min="0.001" step="any" value="7" disabled></div></div>
@@ -31,8 +32,9 @@
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const app={source:'',sourceUrl:'',resultUrl:'',resultBlob:null,items:[],selected:new Set(),colors:new Map(),name:'',mode:'pencil',zoom:1,seq:0,timer:0,request:null};
+const browserEngine = document.querySelector('meta[name=pencil-engine]').content === 'browser';
 const xml=new XMLSerializer();
-function setStatus(message,bad=false){$('status').textContent=message;$('status').dataset.bad=String(bad)}
+function setStatus(message,bad=false){$('status').textContent=message;$('status').dataset.bad=String(bad);$('retry').hidden=true}
 function asBlob(s){return new Blob([s],{type:'image/svg+xml;charset=utf-8'})}
 function showArt(){const url=app.mode==='source'?app.sourceUrl:(app.resultUrl||app.sourceUrl);if(url&&$('art').getAttribute('src')!==url)$('art').src=url;$('modeSource').setAttribute('aria-pressed',String(app.mode==='source'));$('modePencil').setAttribute('aria-pressed',String(app.mode==='pencil'))}
 function clearResult(){app.resultBlob=null;$('download').disabled=true;if(app.resultUrl){let stale=app.resultUrl;app.resultUrl='';showArt();URL.revokeObjectURL(stale)}}
@@ -110,7 +112,7 @@ function autoWidthReadout(){
  if($('autoWidth').checked){$('width').value=ws.length===1?String(+ws[0].toFixed(4)):'';$('width').placeholder=ws.length>1?'各自线宽':'自动'}
  else if(!$('width').value)$('width').value=String(ws[0]||7);
 }
-function loadSource(src,name){
+function loadSource(src,name,preparedExample=null){
  const next=normalized(src);++app.seq;if(app.request)app.request.abort();clearTimeout(app.timer);clearResult();if(app.sourceUrl)URL.revokeObjectURL(app.sourceUrl);
  app.source=next.svg;app.items=next.items;app.name=name;app.colors=new Map();
  $('seed').value='17';
@@ -118,7 +120,12 @@ function loadSource(src,name){
  app.sourceUrl=URL.createObjectURL(asBlob(app.source));$('filename').textContent=name;$('filename').title=name;$('dims').textContent=next.dimensions;
  $('importNote').textContent=next.skipped?'部分线段使用相对单位或动态几何，已保留在原图中。':'';
  $('autoWidth').checked=true;app.mode='pencil';setZoom(1);$('stage').scrollTo(0,0);
- drawPathList();autoWidthReadout();showArt();schedule(0);
+ drawPathList();autoWidthReadout();showArt();
+ if(preparedExample && $('mainColor').value.toLowerCase()==='#4a8198' &&
+    Number($('strands').value)===7 && Number($('convergence').value)===.5 &&
+    Number($('bendPull').value)===.25 && Number($('sharpness').value)===0) {
+  displayResult(preparedExample);
+ } else schedule(0);
 }
 function drawPathList(){
  const frag=document.createDocumentFragment();for(const item of app.items){
@@ -138,17 +145,28 @@ function allLabel(){$('all').disabled=!app.items.length;$('all').textContent=app
 function schedule(delay=230){const tick=++app.seq;clearTimeout(app.timer);if(app.request)app.request.abort();clearResult();if(!app.selected.size){setStatus(app.items.length?'请选择要施加笔触的路径。':'未找到具有实色描边、填充为空的路径。');return}setStatus('正在生成…');app.timer=setTimeout(()=>generate(tick),delay)}
 async function generate(tick){
  const seed=$('seed').valueAsNumber,width=$('autoWidth').checked?null:$('width').valueAsNumber;
- if(!Number.isSafeInteger(seed)||(width!==null&&(!Number.isFinite(width)||width<=0))){setStatus('请填写正数线宽和整数随机种子。',true);return}
+ if(!Number.isSafeInteger(seed)||seed<0||(width!==null&&(!Number.isFinite(width)||width<=0))){setStatus('请填写正数线宽和非负整数随机种子。',true);return}
  const ctrl=new AbortController();app.request=ctrl;
  try{
   const colors=Object.fromEntries([...app.colors].filter(([id])=>app.selected.has(id)));
   const body={svg:app.source,ids:[...app.selected],color:$('mainColor').value,colors,width,strands:Number($('strands').value),convergence:Number($('convergence').value),bendPull:Number($('bendPull').value),sharpness:Number($('sharpness').value),seed};
-  const res=await fetch('/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal});
-  if(!res.ok){let m;try{m=(await res.json()).error}catch{}throw Error(m||'此次笔触生成失败。')}
-  const data=await res.blob();if(tick!==app.seq)return;
-  app.resultBlob=data;app.resultUrl=URL.createObjectURL(data);$('download').disabled=false;showArt();setStatus('已生成 · '+app.selected.size+' 条路径');
- }catch(e){if(tick!==app.seq||e.name==='AbortError')return;setStatus(e.message||'无法连接本地生成器。',true)}finally{if(app.request===ctrl)app.request=null}
+  let data;
+  if(browserEngine) {
+   const {renderInBrowser} = await import('./browser-renderer.js');
+   const svg = await renderInBrowser(body,ctrl.signal,message=>{if(tick===app.seq)setStatus(message)});
+   data=asBlob(svg);
+  } else {
+   const res=await fetch('/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal});
+   if(!res.ok){let m;try{m=(await res.json()).error}catch{}throw Error(m||'此次笔触生成失败。')}
+   data=await res.blob();
+  }
+  if(tick===app.seq)displayResult(data);
+ }catch(e){if(tick!==app.seq||e.name==='AbortError')return;setStatus(e.message||'未能生成笔触。',true);$('retry').hidden=!browserEngine}finally{if(app.request===ctrl)app.request=null}
 }
+function displayResult(data){
+ app.resultBlob=data;app.resultUrl=URL.createObjectURL(data);$('download').disabled=false;showArt();setStatus('已生成 · '+app.selected.size+' 条路径');
+}
+$('retry').onclick=()=>schedule(0);
 function appliedD(raw){
  const d=raw.trim();if(!/^[Mm]/.test(d)||/[^MmLlHhVvCcSsQqTtAaZzEe0-9+,\s.\-]/.test(d))throw Error('请粘贴从 M 或 m 开始的 SVG 路径数据。');
  const wrapper=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');wrapper.setAttribute('width','0');wrapper.setAttribute('height','0');wrapper.style.cssText='position:absolute;visibility:hidden;pointer-events:none';p.setAttribute('d',d);wrapper.append(p);document.body.append(wrapper);
@@ -171,10 +189,14 @@ $('reset').onclick=()=>{app.colors.clear();$('mainColor').value='#4A8198';$('hex
 $('download').onclick=()=>{if(!app.resultBlob)return;const a=document.createElement('a');a.href=app.resultUrl;a.download=app.name.replace(/\.svg$/i,'').replace(/[\\/:*?"<>|]/g,'-')+'-铅笔.svg';a.click()};
 async function openExample() {
  try {
-  const response = await fetch('/example.svg');
+  if (browserEngine) $('art').src='./example-pencil.svg';
+  const [response, prepared] = await Promise.all([
+   fetch('./example.svg'),
+   browserEngine ? fetch('./example-pencil.svg').then(r=>r.ok?r.blob():null).catch(()=>null) : null,
+  ]);
   if (!response.ok) throw Error('无法读取示例。可导入 SVG 或粘贴路径。');
   const source = await response.text();
-  if (!app.source) loadSource(source, '示例线路');
+  if (!app.source) loadSource(source, '示例线路', prepared);
  } catch (error) {
   if (!app.source) setStatus(error.message, true);
  }

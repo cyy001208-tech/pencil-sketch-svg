@@ -487,9 +487,8 @@ def decorate(path, args, color, rng, profile):
         texture.appendChild(svg_element(texture,"path",{"d":" ".join(strand), **paint}))
 
 
-def convert(args):
-    if args.output.exists() or args.input.resolve() == args.output.resolve():
-        raise ValueError("Choose a new output filename. Existing files are preserved.")
+def render_svg(source, args):
+    """Return the original SVG with editable strokes, accepting a filename or XML stream."""
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", args.color):
         raise ValueError("--color must be a six-digit hex color, such as #4A8198.")
     if not math.isfinite(args.sharpness) or not 0 <= args.sharpness <= 1:
@@ -512,7 +511,7 @@ def convert(args):
         if not sep or name not in args.id or not re.fullmatch(r"#[0-9a-fA-F]{6}",value):
             raise ValueError(f"{spec}: expected --path-color SELECTED_ID=#RRGGBB.")
         local_colors[name] = value
-    doc = minidom.parse(str(args.input))
+    doc = minidom.parse(source)
     root = doc.documentElement
     if root.namespaceURI != SVG or root.localName != "svg":
         raise ValueError("Expected a namespaced SVG document.")
@@ -563,11 +562,18 @@ def convert(args):
     missing = set(selected.values())-touched
     if missing:
         raise ValueError("No eligible centerlines in "+", ".join(sorted(missing)))
+    return doc.toxml(encoding="utf-8")
+
+
+def convert(args):
+    if args.output.exists() or args.input.resolve() == args.output.resolve():
+        raise ValueError("Choose a new output filename. Existing files are preserved.")
+    result = render_svg(str(args.input), args)
     # Link a complete temporary file into place exclusively, including during parallel runs.
     with tempfile.NamedTemporaryFile(dir=args.output.parent, prefix=".pencil-", delete=False) as tmp:
         filename = tmp.name
     try:
-        Path(filename).write_bytes(doc.toxml(encoding="utf-8"))
+        Path(filename).write_bytes(result)
         os.link(filename,args.output)
     finally:
         os.unlink(filename)
