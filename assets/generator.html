@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>铅笔线条生成器</title>
+<style>
+:root{--ink:#302f29;--soft:#6b695e;--rule:#d6d3c7;--paper:#f8f7f2;--panel:#fffefb;--accent:#765436;--highlight:#eae3d5;color-scheme:light;font:14px/1.45 "Instrument Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,textarea{font:inherit;color:inherit}button{padding:0;cursor:pointer;border:0;background:transparent}button:disabled,input:disabled{cursor:not-allowed;opacity:.55}button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid #99683d;outline-offset:3px}button:hover:not(:disabled){filter:brightness(.94)}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,40px);line-height:1.14;font-weight:650;letter-spacing:-.055em}h2{font-size:18px;font-weight:600;letter-spacing:-.03em}main{max-width:1456px;margin:auto;padding:clamp(19px,3.2vw,48px)}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 25px;border-bottom:1px solid #aaa595;margin-bottom:25px}.button{min-height:36px;border:1px solid var(--rule);border-radius:5px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--panel);white-space:nowrap;font-size:13px}.primary{border-color:var(--ink);background:var(--ink);color:white;padding:9px 17px;font-weight:550;min-height:41px}.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.layout{display:grid;grid-template-columns:minmax(0,1fr) 333px;gap:26px;align-items:start}.workspace,.controls{min-width:0}.toolbar,.bar,.foot,.sectionHead,.row,.sliderHeading{display:flex;align-items:center;justify-content:space-between;gap:9px}.toolbar{margin-bottom:13px;min-height:37px;flex-wrap:wrap}.tools{display:flex;gap:6px}.filename{font-size:14px;font-weight:525;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:68%}.preview{border:1px solid var(--rule);background:var(--panel);border-radius:7px;overflow:hidden}.bar{padding:12px 16px;border-bottom:1px solid var(--rule)}.seg{display:flex;background:#ebe9e0;padding:3px;border-radius:4px}.seg button{padding:3px 11px;border-radius:3px;color:var(--soft);font-size:12px}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px #302f2920}.zoom{display:flex;align-items:center;gap:4px}.zoom button{min-width:28px;min-height:27px;font-size:19px}.zoom #zoomLabel{min-width:43px;font:12px/1.4 ui-monospace,monospace;color:var(--soft)}.stage{height:clamp(350px,54vh,640px);overflow:auto;background-color:#f9f8f3;background-image:linear-gradient(#665d4310 1px,transparent 1px),linear-gradient(90deg,#665d4310 1px,transparent 1px);background-size:26px 26px;overscroll-behavior:contain}.drawing{width:100%;height:100%;padding:clamp(16px,3vw,42px);display:flex;align-items:center;justify-content:center}.drawing img{width:100%;height:100%;object-fit:contain;display:block}.foot{height:auto;min-height:40px;padding:8px 16px;border-top:1px solid var(--rule);font-size:12px;color:var(--soft)}.status{word-break:break-word}.status[data-bad=true]{color:#9e382e}.dims{font-family:ui-monospace,monospace;white-space:nowrap}.controls{padding:17px 20px 19px;border:1px solid var(--rule);background:var(--panel);border-radius:7px}.reset{font-size:12px;color:var(--soft);border-bottom:1px solid #aaa596}.sectionHead{margin-bottom:19px}.row{margin:14px 0}.row label,.sliderHeading label,.pathsTitle{font-size:13px;font-weight:550}.colorBox,.widthBox{display:flex;align-items:center;gap:7px}.swatch{width:30px;height:28px;border:1px solid #aaa79e;border-radius:4px;overflow:hidden;cursor:pointer;padding:2px;background:white}.swatch::-webkit-color-swatch-wrapper{padding:0}.swatch::-webkit-color-swatch{border:none;border-radius:2px}.hex,.num{height:30px;border:1px solid var(--rule);border-radius:4px;padding:4px 7px;font:13px/1.3 ui-monospace,monospace;background:white;width:83px}.num{width:58px}.checkLabel{display:inline-flex;align-items:center;gap:4px;font-size:12px!important;color:var(--soft);font-weight:400!important;white-space:nowrap}.checkLabel input,.pathCheck,.colorCheck{accent-color:#695743}.slider{margin:17px 0 0}.sliderHeading output{font:12px ui-monospace,monospace;color:var(--soft)}input[type=range]{width:100%;accent-color:#6e624d;height:19px;margin:7px 0 0;vertical-align:middle}.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin:0 0 2px}.paths,.advanced{border-top:1px solid var(--rule);margin:17px 0 0;padding:14px 0 0}.pathTop{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.pathTop button{font-size:12px;color:var(--soft)}.pathList{max-height:146px;overflow:auto;scrollbar-width:thin;border-bottom:1px solid #e8e5db}.pathRow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 24px;gap:5px;min-height:35px;border-top:1px solid #e8e5db}.pathName{display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.pathRow .swatch{width:23px;height:22px}.advanced summary{cursor:pointer;font-size:12px;color:var(--soft)}.advanced .row{margin-bottom:0}.advanced .num{width:84px}.pastePanel{margin-bottom:12px;border:1px solid var(--rule);padding:13px;border-radius:5px;background:var(--panel)}.pastePanel label{font-size:13px;display:block;margin-bottom:6px}.pastePanel textarea{width:100%;min-height:74px;resize:vertical;border:1px solid var(--rule);border-radius:4px;padding:8px;font:13px/1.5 ui-monospace,monospace}.pastePanel .tools{justify-content:flex-end;margin-top:6px}.hint{font-size:12px;color:var(--soft);line-height:1.5}.pathList:empty{display:none}.importNote{font-size:12px;color:var(--soft);margin-top:8px}.importNote:empty{display:none}[hidden]{display:none!important}@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr) 292px;gap:15px}main{padding:22px 18px}.controls{padding:15px}.stage{height:52vh}.toolbar{column-gap:6px}.filename{max-width:100%}}@media(max-width:690px){main{padding:17px 13px}header{margin-bottom:15px;padding-bottom:15px}.layout{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(235px,39vh,410px)}.bar{padding:7px 10px}.toolbar{margin-bottom:8px}.controls{padding:15px 17px}.sectionHead{margin-bottom:10px}.primary{padding:7px 10px;min-height:36px}.filename{max-width:47%}.tools{gap:4px}.button{font-size:12px;padding:5px 8px}.foot{padding:7px 10px}.drawing{padding:13px}}
+</style>
+</head>
+<body>
+<main><header><h1>铅笔线条生成器</h1><button class="button primary" id="download" disabled><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v9m-3.8-3.8L10 11.5l3.8-3.8M3.2 12.6V16h13.6v-3.4"/></svg>下载 SVG</button></header>
+<div class="layout"><section class="workspace" aria-label="图稿和预览">
+<div class="toolbar"><div id="filename" class="filename">示例线路</div><div class="tools"><button id="open" class="button">导入 SVG</button><button id="pasteToggle" aria-expanded="false" class="button">粘贴路径</button><input type="file" id="file" accept=".svg,image/svg+xml" hidden></div></div>
+<div class="pastePanel" id="pastePanel" hidden><label for="pathData">路径数据 d</label><textarea id="pathData" spellcheck="false" placeholder="M 20 80 Q 65 12 120 64"></textarea><div class="tools"><button class="button" id="cancelPaste">取消</button><button class="button" id="applyPaste">应用路径</button></div></div>
+<div class="preview"><div class="bar"><div class="seg" aria-label="预览版本"><button id="modeSource" aria-pressed="false">原线稿</button><button id="modePencil" aria-pressed="true">铅笔稿</button></div><div class="zoom"><button id="zoomOut" aria-label="缩小">−</button><button id="zoomLabel" title="恢复适合窗口的大小">100%</button><button id="zoomIn" aria-label="放大">+</button></div></div>
+<div class="stage" id="stage"><div id="drawing" class="drawing"><img id="art" alt="当前线稿预览"></div></div>
+<div class="foot"><span id="status" class="status" role="status" aria-live="polite">正在生成…</span><span class="dims" id="dims"></span></div></div></section>
+<aside class="controls" aria-label="笔触设置"><div class="sectionHead"><h2>笔触设置</h2><button class="reset" id="reset">恢复默认</button></div>
+<div class="row"><label for="mainColor">主色</label><div class="colorBox"><input id="mainColor" class="swatch" type="color" value="#4A8198"><input class="hex" id="hex" aria-label="主色十六进制色值" value="#4A8198" maxlength="7" spellcheck="false"></div></div>
+<div class="row"><label for="width">线宽</label><div class="widthBox"><label class="checkLabel"><input id="autoWidth" type="checkbox" checked>用原线宽</label><input class="num" id="width" aria-label="线宽，SVG 本地单位" type="number" min="0.001" step="any" value="7" disabled></div></div>
+<div class="slider"><div class="sliderHeading"><label for="strands">笔触数量</label><output id="strandValue" for="strands">7 道</output></div><input type="range" id="strands" min="1" max="21" step="1" value="7"><div class="ends"><span>1 道</span><span>21 道</span></div></div>
+<div class="slider"><div class="sliderHeading"><label for="convergence">笔触汇聚度</label><output id="convValue" for="convergence">50%</output></div><input type="range" id="convergence" min="0" max="1" step="0.01" value="0.5"><div class="ends"><span>松散</span><span>贴合</span></div></div>
+<div class="slider"><div class="sliderHeading"><label for="bendPull">急弯内收</label><output id="bendValue" for="bendPull">25%</output></div><input type="range" id="bendPull" min="0" max="1" step="0.01" value="0.25" title="弯越急，笔丝越轻微向内侧靠拢"><div class="ends"><span>关闭</span><span>稍强</span></div></div>
+<div class="slider"><div class="sliderHeading"><label for="sharpness">短线收锋</label><output id="sharpValue" for="sharpness">0%</output></div><input type="range" id="sharpness" min="0" max="1" step="0.01" value="0"><div class="ends"><span>圆端</span><span>尖收</span></div></div>
+<div class="paths"><div class="pathTop"><span class="pathsTitle">施加笔触的路径</span><button id="all">全选</button></div><div class="pathList" id="pathList"></div><p id="importNote" class="importNote"></p></div>
+<details class="advanced"><summary>更多设置</summary><div class="row"><label for="seed">笔迹随机种子</label><input id="seed" class="num" type="number" step="1" value="17"></div></details></aside></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const app={source:'',sourceUrl:'',resultUrl:'',resultBlob:null,items:[],selected:new Set(),colors:new Map(),name:'',mode:'pencil',zoom:1,seq:0,timer:0,request:null};
+const xml=new XMLSerializer();
+function setStatus(message,bad=false){$('status').textContent=message;$('status').dataset.bad=String(bad)}
+function asBlob(s){return new Blob([s],{type:'image/svg+xml;charset=utf-8'})}
+function showArt(){const url=app.mode==='source'?app.sourceUrl:(app.resultUrl||app.sourceUrl);if(url&&$('art').getAttribute('src')!==url)$('art').src=url;$('modeSource').setAttribute('aria-pressed',String(app.mode==='source'));$('modePencil').setAttribute('aria-pressed',String(app.mode==='pencil'))}
+function clearResult(){app.resultBlob=null;$('download').disabled=true;if(app.resultUrl){let stale=app.resultUrl;app.resultUrl='';showArt();URL.revokeObjectURL(stale)}}
+function setZoom(n){app.zoom=Math.max(1,Math.min(4,n));$('drawing').style.width=app.zoom*100+'%';$('drawing').style.height=app.zoom*100+'%';$('zoomLabel').textContent=Math.round(app.zoom*100)+'%';$('zoomOut').disabled=app.zoom===1;$('zoomIn').disabled=app.zoom===4}
+function prop(el,key,fallback){for(let p=el;p&&p.nodeType===1;p=p.parentElement){const value=p.style?.getPropertyValue(key)?.trim()||p.getAttribute(key);if(value&&value!=='inherit')return value}return fallback}
+// Expand common Illustrator type, class and ID rules in the detached XML document.
+function expandStyles(doc){
+ const rules=[];let seq=0;
+ for(const tag of [...doc.getElementsByTagNameNS(NS,'style')]){
+  const sheet=(tag.textContent||'').replace(/\/\*[\s\S]*?\*\//g,'').trim();let pos=0;
+  for(const match of sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   if(sheet.slice(pos,match.index).trim())throw Error('请先将复杂 CSS 转为 SVG 外观属性，再导入。');pos=match.index+match[0].length;
+   for(const raw of match[1].split(',')){
+    const sel=raw.trim();const parts=sel.match(/^([a-zA-Z][\w-]*|\*)?((?:[.#][\w-]+)*)$/);
+    if(!parts||!sel||match[2].includes('!important')||/[@{}]/.test(match[2]))throw Error('此图使用了复杂 CSS，请用“外观属性”方式重新导出 SVG。');
+    const tokens=parts[2].match(/[.#][\w-]+/g)||[];const rank=[tokens.filter(k=>k[0]==='#').length,tokens.filter(k=>k[0]==='.').length,parts[1]&&parts[1]!=='*'?1:0,seq++];
+    rules.push({sel,decl:match[2],rank});
+   }
+  }
+  if(sheet.slice(pos).trim())throw Error('此图使用了复杂 CSS，请用“外观属性”方式重新导出 SVG。');
+ }
+ rules.sort((a,b)=>{for(let i=0;i<4;i++)if(a.rank[i]!==b.rank[i])return a.rank[i]-b.rank[i];return 0});
+ const byElement=new Map();
+ for(const rule of rules){for(const el of doc.querySelectorAll(rule.sel)){const seen=byElement.get(el)||[];seen.push(rule.decl);byElement.set(el,seen)}}
+ for(const [el,ds] of byElement){const all=ds.concat(el.getAttribute('style')||'').filter(Boolean).join(';');el.setAttribute('style',all)}
+ for(const tag of [...doc.getElementsByTagNameNS(NS,'style')])tag.remove();
+}
+const numberPattern='[+-]?(?:\\d*\\.\\d+|\\d+\\.?\\d*)(?:[eE][+-]?\\d+)?';
+const scalar=new RegExp('^('+numberPattern+')(px|in|cm|mm|pt|pc|q)?$','i');
+function units(s){const m=String(s||'0').trim().match(scalar);if(!m)return NaN;return Number(m[1])*({px:1,in:96,cm:96/2.54,mm:96/25.4,pt:96/72,pc:16,q:96/101.6}[(m[2]||'px').toLowerCase()])}
+function normalizeLines(doc){
+ let skipped=0;
+ for(const e of [...doc.querySelectorAll('line, polyline')]){
+  if(e.namespaceURI!==NS||e.closest('defs,mask,clipPath,pattern,marker,symbol')||e.querySelector('animate,animateTransform,animateMotion,set'))continue;
+  const isLine=e.localName==='line';let d,points;
+  if(isLine){
+   points=['x1','y1','x2','y2'].map(k=>units(e.getAttribute(k)));if(!points.every(Number.isFinite)){skipped++;continue}
+   d='M '+points[0]+' '+points[1]+' L '+points[2]+' '+points[3];
+  }else{
+   const raw=e.getAttribute('points')||'';const re=new RegExp(numberPattern,'g');points=raw.match(re)||[];
+   if(points.length<4||points.length%2||raw.replace(re,'').replace(/[\s,]/g,'')){skipped++;continue}
+   d='M '+points.join(' ');
+  }
+  const p=doc.createElementNS(NS,'path');
+  for(const a of e.attributes){if(!['x1','y1','x2','y2','points'].includes(a.name))p.setAttributeNS(a.namespaceURI,a.name,a.value)}
+  p.setAttribute('d',d);
+  // Line and two-vertex polyline have zero fill area, regardless of an inherited paint.
+  if(isLine||points.length===4){p.setAttribute('fill','none');p.style.removeProperty('fill')}
+  while(e.firstChild)p.appendChild(e.firstChild);e.replaceWith(p);
+ }return skipped;
+}
+function safePathList(doc){
+ const existing=new Set([...doc.querySelectorAll('[id]')].map(e=>e.id));let next=1;
+ const items=[];
+ for(const p of doc.getElementsByTagNameNS(NS,'path')){
+  if(!p.getAttribute('d')?.trim()||p.closest('defs,clipPath,mask,pattern,marker,symbol,foreignObject'))continue;
+  if(prop(p,'display','')==='none'||prop(p,'visibility','')==='hidden')continue;
+  if(!p.id){while(existing.has('path-'+next))next++;p.id='path-'+next++;existing.add(p.id)}
+  const paint=prop(p,'stroke','none'),fill=prop(p,'fill','black');
+  if(paint==='none'||/^url\(/i.test(paint)||fill!=='none')continue;
+  items.push({id:p.id,name:p.getAttribute('aria-label')||[...p.children].find(n=>n.localName==='title')?.textContent||p.id,width:units(prop(p,'stroke-width','1'))});
+ }return items;
+}
+function normalized(source){
+ const doc=new DOMParser().parseFromString(source,'image/svg+xml');const root=doc.documentElement;
+ if(doc.querySelector('parsererror')||root.localName!=='svg'||root.namespaceURI!==NS)throw Error('无法读取 SVG。请检查文件格式或路径语法。');
+ if([...doc.childNodes].some(n=>n.nodeType===7&&n.target==='xml-stylesheet'))throw Error('此图使用外部 CSS，请将样式写入 SVG 后重新导入。');
+ expandStyles(doc);const skipped=normalizeLines(doc);const items=safePathList(doc);
+ if(new Set(items.map(x=>x.id)).size!==items.length)throw Error('路径 ID 重复，请先为每条线指定不同的 ID。');
+ return {svg:xml.serializeToString(doc),items,skipped,dimensions:(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).slice(2,4).join(' × ')};
+}
+function autoWidthReadout(){
+ const chosen=app.items.filter(x=>app.selected.has(x.id));const ws=[...new Set(chosen.map(x=>x.width).filter(Number.isFinite))];
+ $('width').disabled=$('autoWidth').checked;
+ if($('autoWidth').checked){$('width').value=ws.length===1?String(+ws[0].toFixed(4)):'';$('width').placeholder=ws.length>1?'各自线宽':'自动'}
+ else if(!$('width').value)$('width').value=String(ws[0]||7);
+}
+function loadSource(src,name){
+ const next=normalized(src);++app.seq;if(app.request)app.request.abort();clearTimeout(app.timer);clearResult();if(app.sourceUrl)URL.revokeObjectURL(app.sourceUrl);
+ app.source=next.svg;app.items=next.items;app.name=name;app.colors=new Map();
+ $('seed').value='17';
+ app.selected=new Set(next.items.length<=12?next.items.map(x=>x.id):[]);
+ app.sourceUrl=URL.createObjectURL(asBlob(app.source));$('filename').textContent=name;$('filename').title=name;$('dims').textContent=next.dimensions;
+ $('importNote').textContent=next.skipped?'部分线段使用相对单位或动态几何，已保留在原图中。':'';
+ $('autoWidth').checked=true;app.mode='pencil';setZoom(1);$('stage').scrollTo(0,0);
+ drawPathList();autoWidthReadout();showArt();schedule(0);
+}
+function drawPathList(){
+ const frag=document.createDocumentFragment();for(const item of app.items){
+  const row=document.createElement('div');row.className='pathRow';
+  const nameLabel=document.createElement('label');nameLabel.className='pathName';const cb=document.createElement('input');cb.type='checkbox';cb.className='pathCheck';cb.checked=app.selected.has(item.id);
+  const name=document.createElement('span');name.className='name';name.textContent=item.name;name.title=item.id;nameLabel.append(cb,name);
+  const local=document.createElement('label');local.className='checkLabel';const cc=document.createElement('input');cc.type='checkbox';cc.className='colorCheck';cc.checked=app.colors.has(item.id);cc.disabled=!cb.checked;cc.setAttribute('aria-label',item.name+'使用局部色');local.append(cc,'局部色');
+  const picker=document.createElement('input');picker.type='color';picker.className='swatch';picker.setAttribute('aria-label',item.name+'的局部色');picker.value=app.colors.get(item.id)||$('mainColor').value;picker.disabled=!cc.checked||!cb.checked;
+  cb.onchange=()=>{if(cb.checked)app.selected.add(item.id);else app.selected.delete(item.id);cc.disabled=!cb.checked;picker.disabled=!cb.checked||!cc.checked;autoWidthReadout();allLabel();schedule()};
+  cc.onchange=()=>{if(cc.checked){picker.value=app.colors.get(item.id)||$('mainColor').value;app.colors.set(item.id,picker.value)}else app.colors.delete(item.id);picker.disabled=!cc.checked;schedule()};
+  picker.oninput=()=>{app.colors.set(item.id,picker.value);schedule()};
+  row.append(nameLabel,local,picker);frag.append(row);
+ }
+ $('pathList').replaceChildren(frag);allLabel();
+}
+function allLabel(){$('all').disabled=!app.items.length;$('all').textContent=app.selected.size===app.items.length&&app.items.length?'清除选择':'全选'}
+function schedule(delay=230){const tick=++app.seq;clearTimeout(app.timer);if(app.request)app.request.abort();clearResult();if(!app.selected.size){setStatus(app.items.length?'请选择要施加笔触的路径。':'未找到具有实色描边、填充为空的路径。');return}setStatus('正在生成…');app.timer=setTimeout(()=>generate(tick),delay)}
+async function generate(tick){
+ const seed=$('seed').valueAsNumber,width=$('autoWidth').checked?null:$('width').valueAsNumber;
+ if(!Number.isSafeInteger(seed)||(width!==null&&(!Number.isFinite(width)||width<=0))){setStatus('请填写正数线宽和整数随机种子。',true);return}
+ const ctrl=new AbortController();app.request=ctrl;
+ try{
+  const colors=Object.fromEntries([...app.colors].filter(([id])=>app.selected.has(id)));
+  const body={svg:app.source,ids:[...app.selected],color:$('mainColor').value,colors,width,strands:Number($('strands').value),convergence:Number($('convergence').value),bendPull:Number($('bendPull').value),sharpness:Number($('sharpness').value),seed};
+  const res=await fetch('/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal});
+  if(!res.ok){let m;try{m=(await res.json()).error}catch{}throw Error(m||'此次笔触生成失败。')}
+  const data=await res.blob();if(tick!==app.seq)return;
+  app.resultBlob=data;app.resultUrl=URL.createObjectURL(data);$('download').disabled=false;showArt();setStatus('已生成 · '+app.selected.size+' 条路径');
+ }catch(e){if(tick!==app.seq||e.name==='AbortError')return;setStatus(e.message||'无法连接本地生成器。',true)}finally{if(app.request===ctrl)app.request=null}
+}
+function appliedD(raw){
+ const d=raw.trim();if(!/^[Mm]/.test(d)||/[^MmLlHhVvCcSsQqTtAaZzEe0-9+,\s.\-]/.test(d))throw Error('请粘贴从 M 或 m 开始的 SVG 路径数据。');
+ const wrapper=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');wrapper.setAttribute('width','0');wrapper.setAttribute('height','0');wrapper.style.cssText='position:absolute;visibility:hidden;pointer-events:none';p.setAttribute('d',d);wrapper.append(p);document.body.append(wrapper);
+ let b;try{if(!(p.getTotalLength()>0))throw Error('该路径没有可绘制的长度。');b=p.getBBox()}finally{wrapper.remove()}
+ const margin=Math.max(6,Math.max(b.width,b.height)*.10);const w=b.width+margin*2,h=b.height+margin*2;
+ const doc=document.implementation.createDocument(NS,'svg',null);const root=doc.documentElement;root.setAttribute('viewBox',[b.x-margin,b.y-margin,w,h].join(' '));const path=doc.createElementNS(NS,'path');
+ path.setAttribute('id','pasted-line');path.setAttribute('aria-label','粘贴线条');path.setAttribute('fill','none');path.setAttribute('stroke','#4A8198');path.setAttribute('stroke-width',String(+(Math.max(b.width,b.height)/85).toPrecision(3)));path.setAttribute('stroke-linecap','round');path.setAttribute('d',d);root.append(path);return xml.serializeToString(doc);
+}
+function pasteOpen(open){$('pastePanel').hidden=!open;$('pasteToggle').setAttribute('aria-expanded',String(open));if(open)$('pathData').focus()}
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(f)try{loadSource(await f.text(),f.name);pasteOpen(false)}catch(err){setStatus(err.message,true)}finally{e.target.value=''}};
+$('pasteToggle').onclick=()=>pasteOpen($('pastePanel').hidden);$('cancelPaste').onclick=()=>pasteOpen(false);$('applyPaste').onclick=()=>{try{loadSource(appliedD($('pathData').value),'粘贴的路径');pasteOpen(false)}catch(e){setStatus(e.message,true)}};
+$('all').onclick=()=>{app.selected=new Set(app.selected.size===app.items.length?[]:app.items.map(x=>x.id));drawPathList();autoWidthReadout();schedule()};
+$('modeSource').onclick=()=>{app.mode='source';showArt()};$('modePencil').onclick=()=>{app.mode='pencil';showArt()};
+$('zoomOut').onclick=()=>setZoom(app.zoom-.5);$('zoomIn').onclick=()=>setZoom(app.zoom+.5);$('zoomLabel').onclick=()=>{setZoom(1);$('stage').scrollTo(0,0)};
+function colorInput(value){if(!/^#[a-fA-F0-9]{6}$/.test(value))return false;$('mainColor').value=value;$('hex').value=value.toUpperCase();const pos=$('pathList').scrollTop;drawPathList();$('pathList').scrollTop=pos;schedule();return true}
+$('mainColor').oninput=e=>colorInput(e.target.value);$('hex').onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(!colorInput(v)){e.target.value=$('mainColor').value.toUpperCase();setStatus('请输入六位十六进制色值，例如 #4A8198。',true)}};
+function syncRanges(){$('bendValue').textContent=Math.round($('bendPull').value*100)+'%';$('strandValue').textContent=$('strands').value+' 道';$('convValue').textContent=Math.round($('convergence').value*100)+'%';$('sharpValue').textContent=Math.round($('sharpness').value*100)+'%'}
+for(const k of ['strands','convergence','bendPull','sharpness'])$(k).oninput=()=>{syncRanges();schedule()};$('width').oninput=()=>schedule();$('autoWidth').onchange=()=>{autoWidthReadout();schedule()};$('seed').oninput=()=>schedule();
+$('reset').onclick=()=>{app.colors.clear();$('mainColor').value='#4A8198';$('hex').value='#4A8198';$('autoWidth').checked=true;$('strands').value='7';$('convergence').value='.5';$('bendPull').value='.25';$('sharpness').value='0';$('seed').value='17';syncRanges();drawPathList();autoWidthReadout();schedule(0)};
+$('download').onclick=()=>{if(!app.resultBlob)return;const a=document.createElement('a');a.href=app.resultUrl;a.download=app.name.replace(/\.svg$/i,'').replace(/[\\/:*?"<>|]/g,'-')+'-铅笔.svg';a.click()};
+async function openExample() {
+ try {
+  const response = await fetch('/example.svg');
+  if (!response.ok) throw Error('无法读取示例。可导入 SVG 或粘贴路径。');
+  const source = await response.text();
+  if (!app.source) loadSource(source, '示例线路');
+ } catch (error) {
+  if (!app.source) setStatus(error.message, true);
+ }
+}
+openExample();
+</script></body></html>

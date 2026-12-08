@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="240" viewBox="0 0 440 240">
+  <title>折返线路</title>
+  <path id="route" fill="none" stroke="#4A8198" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"
+    d="M 36 190 C 78 192 85 171 114 161 L 165 143 C 180 138 185 132 181 118 L 167 71 C 162 54 168 45 187 43 L 266 33 C 292 30 303 41 295 57 C 290 66 280 71 264 77 L 223 92 C 208 98 203 110 209 123 L 227 162 C 235 179 252 183 269 175 L 342 139 Q 354 133 369 137 L 406 149"/>
+</svg>
