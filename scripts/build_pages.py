@@ -76,6 +76,7 @@ def build(output):
             raise ValueError("The generator template is missing its local/browser mode marker")
         (site / "index.html").write_text(html.replace(marker, marker.replace('"local"', '"browser"')), encoding="utf-8")
         for src, dest in (
+            ("assets/interface.js", "interface.js"),
             ("assets/browser-renderer.js", "browser-renderer.js"),
             ("assets/pencil-worker.js", "pencil-worker.js"),
             ("scripts/pencil_strokes.py", "pencil_strokes.py"),

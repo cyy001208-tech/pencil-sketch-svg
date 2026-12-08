@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import webbrowser
+from urllib.parse import urlsplit
 
 SKILL = Path(__file__).resolve().parents[1]
 
@@ -20,7 +21,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -28,11 +29,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_content(status, "application/json; charset=utf-8", json.dumps({"error": message}, ensure_ascii=False).encode())
 
     def do_GET(self):
-        if self.path == "/":
+        path = urlsplit(self.path).path
+        if path == "/":
             self.send_content(200, "text/html; charset=utf-8", (SKILL / "assets/generator.html").read_bytes())
-        elif self.path == "/example.svg":
+        elif path == "/interface.js":
+            self.send_content(200, "text/javascript; charset=utf-8", (SKILL / "assets/interface.js").read_bytes())
+        elif path == "/example.svg":
             self.send_content(200, "image/svg+xml; charset=utf-8", (SKILL / "examples/route.svg").read_bytes())
-        elif self.path == "/favicon.ico":
+        elif path == "/favicon.ico":
             self.send_content(204, "image/x-icon", b"")
         else:
             self.error_json(404, "页面不存在。")
